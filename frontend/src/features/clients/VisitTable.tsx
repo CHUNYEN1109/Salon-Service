@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import type { Visit } from '../../api/clients'
 import { formatDate, formatServices } from './format'
 
@@ -7,7 +8,7 @@ const cell = 'border-b border-rose-line/60 px-4 py-3.5 text-left align-top'
 export function VisitTable({ visits }: { visits: Visit[] }) {
   return (
     <div className="overflow-x-auto rounded-2xl border border-rose-line bg-paper">
-      <table className="w-full min-w-[760px] border-separate border-spacing-0 text-[15px] tabular-nums">
+      <table className="w-full min-w-[820px] border-separate border-spacing-0 text-[15px] tabular-nums">
         <thead>
           <tr className="text-sm text-mauve">
             <th scope="col" className={`${cell} w-[14%] font-bold`}>Date</th>
@@ -15,6 +16,7 @@ export function VisitTable({ visits }: { visits: Visit[] }) {
             <th scope="col" className={`${cell} w-[30%] font-bold`}>Colour formula</th>
             <th scope="col" className={`${cell} w-[26%] font-bold`}>Notes</th>
             <th scope="col" className={`${cell} w-[10%] font-bold`}>Stylist</th>
+            <th scope="col" className={cell}><span className="sr-only">Actions</span></th>
           </tr>
         </thead>
         <tbody className="[&>tr:last-child>*]:border-b-0">
@@ -31,7 +33,16 @@ export function VisitTable({ visits }: { visits: Visit[] }) {
               </td>
               <td className={`${cell} whitespace-pre-line`}>{visit.colourFormula ?? 'None'}</td>
               <td className={`${cell} whitespace-pre-line`}>{visit.notes ?? ''}</td>
-              <td className={cell}>{visit.stylistName ?? 'Former staff'}</td>
+              <td className={cell}>{visit.stylistName ?? 'Not recorded'}</td>
+              <td className={cell}>
+                <Link
+                  to={`/clients/${visit.clientId}/visits/${visit.id}`}
+                  aria-label={`Edit visit of ${formatDate(visit.visitedAt)}`}
+                  className="font-bold text-cherry"
+                >
+                  Edit
+                </Link>
+              </td>
             </tr>
           ))}
         </tbody>

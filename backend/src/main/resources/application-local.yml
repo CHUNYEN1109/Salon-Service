@@ -11,3 +11,12 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: ${OIDC_ISSUER_URI:http://localhost:8180/realms/salon}
+
+# SeaweedFS from infra/docker-compose.yml (no auth locally; any key works).
+storage:
+  bucket: ${S3_BUCKET:salon-photos}
+  endpoint: ${S3_ENDPOINT:http://localhost:8333}
+  access-key: ${S3_ACCESS_KEY:local}
+  secret-key: ${S3_SECRET_KEY:local}
+  path-style: true
+  create-bucket: true

@@ -1,4 +1,5 @@
 import type { Client, Photo, Visit } from '../api/clients'
+import type { StaffMember } from '../api/me'
 
 /*
  * Made-up sample data for `npm run dev:mock` and component tests. No real people.
@@ -10,12 +11,29 @@ const swatch = (colour: string) =>
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 4"><rect width="3" height="4" fill="${colour}"/></svg>`,
   )}`
 
-const photo = (id: string, kind: Photo['kind'], colour: string, takenAt: string): Photo => ({
+type SeedPhoto = Omit<Photo, 'visitId'>
+type SeedVisit = Omit<Visit, 'clientId' | 'clientRating' | 'stylistId' | 'photos'> & { photos: SeedPhoto[] }
+
+const photo = (id: string, kind: Photo['kind'], colour: string, takenAt: string): SeedPhoto => ({
   id,
   kind,
+  contentType: 'image/svg+xml',
   url: swatch(colour),
   takenAt,
 })
+
+export const staff: StaffMember[] = [
+  { id: '0193a1c1-0000-7000-8000-000000000001', displayName: 'Jess' },
+  { id: '0193a1c1-0000-7000-8000-000000000002', displayName: 'Sam' },
+]
+
+export const me = {
+  staffId: staff[0].id,
+  email: 'jess@example.com',
+  displayName: 'Jess',
+  role: 'STYLIST' as const,
+  salon: { id: '0193a1c0-0000-7000-8000-000000000001', name: 'Rosehip Hair', plan: 'TRIAL' },
+}
 
 export const ids = {
   priya: '0193a1c2-0000-7000-8000-000000000001',
@@ -79,7 +97,7 @@ export const clients: Client[] = [
 ]
 
 /** Visits by client id, newest first. */
-export const visitsByClient: Record<string, Visit[]> = {
+const seedVisits: Record<string, SeedVisit[]> = {
   [ids.priya]: [
     {
       id: '0193a1c3-0000-7000-8000-000000000104',
@@ -179,4 +197,22 @@ export const visitsByClient: Record<string, Visit[]> = {
       photos: [],
     },
   ],
+}
+
+export const visitsByClient: Record<string, Visit[]> = Object.fromEntries(
+  Object.entries(seedVisits).map(([clientId, visits]) => [
+    clientId,
+    visits.map((v) => ({
+      ...v,
+      clientId,
+      clientRating: null,
+      stylistId: staff.find((s) => s.displayName === v.stylistName)?.id ?? null,
+      photos: v.photos.map((p) => ({ ...p, visitId: v.id })),
+    })),
+  ]),
+)
+
+/** A swatch standing in for an uploaded or generated picture. */
+export function swatchUrl(colour: string) {
+  return swatch(colour)
 }

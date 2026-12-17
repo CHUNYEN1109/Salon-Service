@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import type { Photo, Visit } from '../../api/clients'
 import { formatDate, formatServices, photoKindLabel } from './format'
 
@@ -47,6 +48,9 @@ export function LatestVisit({ visit, showPhotos }: { visit: Visit; showPhotos: b
             {visit.notes}
           </p>
         )}
+        <Link to={`/clients/${visit.clientId}/visits/${visit.id}`} className="self-start font-bold text-cherry">
+          Edit this visit
+        </Link>
       </div>
     </section>
   )

@@ -1,5 +1,6 @@
 package com.salon.staff;
 
+import java.util.List;
 import java.util.UUID;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,6 +21,12 @@ public class StaffController {
     @GetMapping("/me")
     public MeResponse me() {
         return staffService.me();
+    }
+
+    /** Active staff of the caller's salon, by name. */
+    @GetMapping("/staff")
+    public List<StaffResponse> list() {
+        return staffService.listActive();
     }
 
     /** A staff member of the caller's salon. */

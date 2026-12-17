@@ -3,3 +3,10 @@
 spring:
   profiles:
     active: local
+
+# Tests drive the preview worker directly and never call real AI or storage services.
+storage:
+  create-bucket: false
+ai:
+  image-jobs:
+    enabled: false

@@ -24,6 +24,10 @@ spring:
       hibernate.tenant_identifier_resolver: com.salon.tenant.TenantIdentifierResolver
   flyway:
     enabled: true
+  servlet:
+    multipart:
+      max-file-size: 20MB      # photo upload limit (also checked in PhotoService)
+      max-request-size: 21MB
   security:
     oauth2:
       resourceserver:
@@ -32,6 +36,40 @@ spring:
           # Only accept tokens minted for this API, not any token from the realm.
           audiences:
             - ${OIDC_AUDIENCE:salon-api}
+
+# Private object storage for photos and AI previews (S3 in production).
+storage:
+  bucket: ${S3_BUCKET}
+  region: ${S3_REGION:us-east-1}
+  endpoint: ${S3_ENDPOINT:}          # empty for AWS S3
+  access-key: ${S3_ACCESS_KEY:}      # empty: AWS default credential chain (e.g. ECS task role)
+  secret-key: ${S3_SECRET_KEY:}
+  path-style: ${S3_PATH_STYLE:false}
+  presign-ttl: 15m
+
+ai:
+  style-advisor: ${AI_STYLE_ADVISOR:claude}   # claude | fake (offline development)
+  image-provider: ${AI_IMAGE_PROVIDER:fake}  # ollama | gemini | fake (offline development)
+  monthly-idea-limit: ${AI_MONTHLY_IDEA_LIMIT:40}
+  anthropic:
+    api-key: ${ANTHROPIC_API_KEY:}
+    model: ${ANTHROPIC_MODEL:claude-sonnet-5-5}
+    timeout: 120s
+    max-retries: 2
+  gemini:
+    api-key: ${GEMINI_API_KEY:}
+    model: ${GEMINI_IMAGE_MODEL:gemini-nano-banana-2.1}
+    timeout: 120s
+  ollama:
+    base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+    model: ${OLLAMA_IMAGE_MODEL:x/flux2-klein}
+    timeout: 10m
+    long-edge: ${OLLAMA_IMAGE_SIZE:512}
+    steps: ${OLLAMA_IMAGE_STEPS:4}
+  image-jobs:
+    enabled: true
+    poll-interval: 2s
+    max-attempts: 3
 
 management:
   endpoints:

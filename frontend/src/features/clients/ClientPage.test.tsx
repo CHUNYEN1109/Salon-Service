@@ -28,7 +28,7 @@ describe('ClientPage', () => {
 
     const table = screen.getByRole('table')
     expect(within(table).getAllByRole('rowheader')).toHaveLength(4)
-    expect(within(table).getByText('Former staff')).toBeInTheDocument()
+    expect(within(table).getByText('Not recorded')).toBeInTheDocument()
   })
 
   it('hides photos and the photo view when the client has not given photo consent', async () => {

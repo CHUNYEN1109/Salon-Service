@@ -1,6 +1,7 @@
 import { Link, useParams, useSearchParams } from 'react-router'
 import { ApiError } from '../../api/client'
 import { useClient, useClientVisits, type Client } from '../../api/clients'
+import { buttonPrimary, buttonSecondary } from '../../components/ui'
 import { formatDate, hairTypeLabel } from './format'
 import { LatestVisit } from './LatestVisit'
 import { VisitGallery } from './VisitGallery'
@@ -64,6 +65,19 @@ function ClientProfile({ client }: { client: Client }) {
               ? `Photo consent given ${formatDate(client.photoConsentAt)}.`
               : "No photo consent yet, so photos are hidden and aren't used for style ideas."}
           </p>
+        </div>
+        <div className="flex basis-full flex-wrap gap-3">
+          <Link to={`/clients/${client.id}/visits/new`} className={buttonPrimary}>
+            Add visit
+          </Link>
+          {client.photoConsent && (
+            <Link to={`/clients/${client.id}/style-ideas`} className={buttonSecondary}>
+              Style ideas
+            </Link>
+          )}
+          <Link to={`/clients/${client.id}/edit`} className={buttonSecondary}>
+            Edit details
+          </Link>
         </div>
       </header>
 

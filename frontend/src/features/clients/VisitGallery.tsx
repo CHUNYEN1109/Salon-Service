@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import type { Visit } from '../../api/clients'
 import { formatDate } from './format'
 
@@ -25,7 +26,11 @@ export function VisitGallery({ visits }: { visits: Visit[] }) {
                 No photo from this visit
               </div>
             )}
-            <h3 className="mt-1 text-[17px] font-bold">{visit.styleName}</h3>
+            <h3 className="mt-1 text-[17px] font-bold">
+              <Link to={`/clients/${visit.clientId}/visits/${visit.id}`} className="text-ink no-underline hover:underline">
+                {visit.styleName}
+              </Link>
+            </h3>
             <p className="text-[15px] leading-snug text-mauve">
               {date}
               {visit.stylistName && `, ${visit.stylistName}`}
