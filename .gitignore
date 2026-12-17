@@ -17,7 +17,8 @@ e2e/test-results/
 e2e/playwright-report/
 e2e/blob-report/
 
-# Local-only Claude Code subagents
+# Local-only Claude Code subagents and skills
 .claude/agents/progress-reporter.md
 .claude/agents/code-quality-reviewer.md
 .claude/agents/backend-builder.md
+.claude/skills/postgres-patterns/
