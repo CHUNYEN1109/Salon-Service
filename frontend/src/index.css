@@ -1,1 +1,23 @@
 @import "tailwindcss";
+
+/* Lookbook palette: blush ground, plum ink, cherry for actions. */
+@theme {
+  --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: Gloock, Georgia, serif;
+
+  --color-paper: #fffcfb;
+  --color-blush: #f7e6e4;
+  --color-blush-deep: #ebcfcb;
+  --color-rose-line: #d9afa9;
+  --color-ink: #3a1a24;
+  --color-mauve: #7a4a58;
+  --color-cherry: #a3123a;
+  --color-cherry-dark: #6e0c27;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-cherry);
+    outline-offset: 3px;
+  }
+}

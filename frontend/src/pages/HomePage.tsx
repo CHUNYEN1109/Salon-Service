@@ -4,12 +4,14 @@ export function HomePage() {
   const { data, isPending, isError } = useApiInfo()
 
   return (
-    <section className="space-y-4">
-      <h1 className="text-2xl font-semibold">Client hairstyle history</h1>
-      <p className="text-stone-600">
-        Track every client's styles and get AI-powered recommendations.
+    <section className="mx-auto flex max-w-6xl flex-col gap-5 pt-10">
+      <h1 className="max-w-[12ch] font-display text-[clamp(3rem,7vw,6rem)] leading-[0.95]">
+        Client hairstyle history
+      </h1>
+      <p className="max-w-[34em] text-lg leading-relaxed">
+        Pick a client from the list to see their visits, colour formulas and photos.
       </p>
-      <p role="status" className="text-sm">
+      <p role="status" className="text-sm text-mauve">
         {isPending && 'Checking backend…'}
         {isError && 'Backend unreachable'}
         {data && `Backend: ${data.status}`}
