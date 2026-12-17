@@ -41,7 +41,7 @@ docs/progress/  Progress reports (YYYY-MM-DD.md), written by the progress-report
 docker compose -f infra/docker-compose.yml up -d   # local Postgres, S3, Keycloak
 cd backend && ./mvnw verify                        # build + all backend tests (Docker must be running for Testcontainers)
 cd backend && ./mvnw test -Dtest='ApiInfoControllerTest,LayeringRulesTest'   # tests that don't need Docker
-cd backend && ./mvnw spring-boot:run               # run API
+cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=local   # run API with local defaults
 cd frontend && npm install && npm run dev          # run web app
 cd frontend && npm test && npm run lint && npm run build
 cd e2e && npx playwright test                      # end-to-end; needs backend on :8080 (starts frontend itself)
@@ -53,7 +53,8 @@ cd e2e && npx playwright test                      # end-to-end; needs backend o
 - **Schema:** all changes via Flyway migrations; never use `ddl-auto=update`.
 - **AI calls:** isolate behind service interfaces; request structured JSON output and validate it; apply timeouts, retries and per-salon quotas. Never call real AI APIs in automated tests — use WireMock.
 - **Secrets:** API keys come from environment variables only (see `.env.example`); never commit `.env`.
-- **Public endpoints:** only `/api/public/**`, `/actuator/health`, and API docs are unauthenticated (`auth/SecurityConfig`). Everything else needs a JWT.
+- **Public endpoints:** only `/api/public/**`, `/actuator/health`, and API docs are unauthenticated (`auth/SecurityConfig`). Everything else needs a JWT whose `aud` includes `salon-api`. ERROR dispatches are permitted so public-URL errors keep their real status.
+- **Config:** `application.yml` has no fallbacks for connection settings or the issuer (fail fast in prod); local defaults live in `application-local.yml` (profile `local`, also used by tests).
 - **Architecture:** controllers → services → repositories (enforced by ArchUnit). DTOs at the API boundary, not entities.
 - **API contract:** keep the OpenAPI spec (springdoc) current; the frontend TS client is generated from it.
 

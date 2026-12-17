@@ -1,0 +1,13 @@
+# Local development defaults matching infra/docker-compose.yml.
+# Activate with: ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+# Environment variables still win over these values.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/salon}
+    username: ${DB_USERNAME:salon}
+    password: ${DB_PASSWORD:salon}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${OIDC_ISSUER_URI:http://localhost:8180/realms/salon}

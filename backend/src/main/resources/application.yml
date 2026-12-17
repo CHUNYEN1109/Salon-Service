@@ -1,10 +1,13 @@
+# Production-safe base config: connection settings come from environment variables with
+# no fallbacks, so a missing value fails at startup instead of silently using dev defaults.
+# Local development defaults live in application-local.yml (activate with the "local" profile).
 spring:
   application:
     name: salon-service
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5433/salon}
-    username: ${DB_USERNAME:salon}
-    password: ${DB_PASSWORD:salon}
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
   jpa:
     open-in-view: false
     hibernate:
@@ -15,13 +18,16 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: ${OIDC_ISSUER_URI:http://localhost:8180/realms/salon}
+          issuer-uri: ${OIDC_ISSUER_URI}
+          # Only accept tokens minted for this API, not any token from the realm.
+          audiences:
+            - ${OIDC_AUDIENCE:salon-api}
 
 management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health
 
 springdoc:
   api-docs:

@@ -1,0 +1,5 @@
+# Test-only: every test (Maven or IDE) runs with the local-dev defaults from application-local.yml.
+# Testcontainers @ServiceConnection still overrides the datasource where it is used.
+spring:
+  profiles:
+    active: local
