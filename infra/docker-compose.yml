@@ -1,0 +1,47 @@
+# Local development dependencies. Start with:
+#   docker compose -f infra/docker-compose.yml up -d
+name: salon-service
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: salon
+      POSTGRES_USER: salon
+      POSTGRES_PASSWORD: salon
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U salon -d salon"]
+      interval: 5s
+      retries: 10
+
+  # S3-compatible object storage for client photos (stands in for AWS S3 locally).
+  # MinIO no longer publishes Docker images, so SeaweedFS is used instead.
+  # S3 API on http://localhost:8333 (no auth in local dev).
+  s3:
+    image: chrislusf/seaweedfs:4.58
+    command: server -s3 -dir=/data
+    ports:
+      - "8333:8333"
+    volumes:
+      - s3-data:/data
+
+  # OIDC provider. Admin console: http://localhost:8180 (admin / admin).
+  # Imports the "salon" realm with a public "salon-web" client and a demo user.
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.3
+    command: start-dev --import-realm --http-port=8180
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    ports:
+      - "8180:8180"
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+
+volumes:
+  postgres-data:
+  s3-data:

@@ -1,0 +1,27 @@
+{
+  "realm": "salon",
+  "enabled": true,
+  "registrationAllowed": false,
+  "clients": [
+    {
+      "clientId": "salon-web",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://localhost:5173/*"],
+      "webOrigins": ["http://localhost:5173"],
+      "attributes": { "pkce.code.challenge.method": "S256" }
+    }
+  ],
+  "users": [
+    {
+      "username": "stylist",
+      "email": "stylist@example.com",
+      "firstName": "Demo",
+      "lastName": "Stylist",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "stylist", "temporary": false }]
+    }
+  ]
+}
