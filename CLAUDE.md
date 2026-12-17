@@ -4,13 +4,13 @@ Multi-salon SaaS web app for hairdressers to:
 1. Track each client's hairstyle history (visits, photos, cut/colour formulas, products, notes).
 2. Get AI hairstyle recommendations from a client photo + history (Claude), with a generated preview image of the client wearing each suggested style (pluggable image-edit provider).
 
-Status: milestone 1 (foundation) scaffolded — backend, frontend, local infra, e2e and CI skeletons exist; no domain features yet.
+Status: milestone 1 (foundation) done; milestone 2 tenancy & identity in place (tenant resolution, Hibernate tenant restriction, `GET /api/me`, `POST /api/onboarding/salon`). No client/visit features yet.
 
 ## Tech stack
 - **Backend:** Java 25, Spring Boot 4.2 (WebMVC, Security, OAuth2 resource server, Data JPA, Validation, Actuator), Maven wrapper, Flyway, springdoc-openapi 3
 - **Database:** PostgreSQL 16
 - **Storage:** S3-compatible (AWS S3 in prod, SeaweedFS locally — MinIO no longer ships Docker images) via presigned URLs
-- **Auth:** Spring Security + OAuth2/OIDC (Keycloak locally); JWT carries `tenantId` (salon) + role
+- **Auth:** Spring Security + OAuth2/OIDC (Keycloak locally); the salon and role come from the `staff` row matching the JWT `sub`, not from token claims
 - **Frontend:** React 19 + TypeScript + Vite 8, TanStack Query 5, React Router 8 (data mode), Tailwind 4 (shadcn/ui to add when building forms)
 - **AI:** Anthropic Java SDK, default model `claude-sonnet-5-5` (vision + structured JSON output); image generation behind `ImageGenerationProvider` interface (Claude does not generate images)
 - **Async:** Spring `@Async` + DB job table for image generation
@@ -47,8 +47,15 @@ cd frontend && npm test && npm run lint && npm run build
 cd e2e && npx playwright test                      # end-to-end; needs backend on :8080 (starts frontend itself)
 ```
 
+First login: a user with no `staff` row calls `POST /api/onboarding/salon {"name": "..."}` (needs a token with `email`; display name from `name`, else `preferred_username`). It creates the salon (plan `TRIAL`) and an `OWNER` staff row; 409 if the user already has a staff row. All other `/api/**` endpoints then work for them.
+
 ## Rules
-- **Multi-tenancy:** every tenant-owned entity has `salon_id` (indexed) and is covered by the Hibernate tenant filter set from the JWT. Never query tenant data without it. Cross-tenant access must return 404.
+- **Multi-tenancy:** the tenant is resolved from the database, not a token claim: `auth/TenantContextFilter` maps JWT `sub` → active `staff` row (`identity_subject`) → `TenantContext(salonId, staffId, role)`, adds authority `ROLE_<role>` and binds it with `TenantScope` (a JDK `ScopedValue`) for the request. Unknown or `active = false` staff get 403 (ProblemDetail) on every `/api/**` endpoint except `/api/onboarding/**`; revoking access = set `active = false`.
+  - Every tenant-owned entity maps `salon_id` with Hibernate `@TenantId`; `tenant/TenantIdentifierResolver` (set via `hibernate.tenant_identifier_resolver`) supplies the bound salon, so reads (including `findById`) are restricted and inserts are stamped automatically. With no tenant bound it uses a nil UUID and matches nothing (fail closed).
+  - Hibernate fixes a session's tenant when the transaction opens: bind `TenantScope.callAs(...)` *before* starting a transaction (async workers, onboarding). Do not use test-managed transactions in tenant-aware `@DataJpaTest`s (see `StaffRepositoryTest`).
+  - Native SQL is **not** tenant-filtered: add `salon_id = :salonId` yourself, or keep it to deliberate cross-tenant lookups (only `StaffRepository.findActiveMembership`/`existsInAnySalon`). `salon` itself is not filtered; look it up only by the current tenant's id.
+  - Services get the tenant from `CurrentTenant.require()`; never accept `salon_id` from request bodies or paths. Cross-tenant ids must return 404 (`NotFoundException`).
+  - Entity ids are UUIDv7 assigned in Java (`common/AssignedIdEntity`, `common/UuidV7`).
 - **Privacy:** never send client names, contact details or other PII to AI providers. A client must have `photoConsent = true` before their photo is used for AI. Support deleting a client's photos on request.
 - **Schema:** all changes via Flyway migrations; never use `ddl-auto=update`; never edit a migration that has been applied (add a new `V<n>__*.sql`).
 - **AI calls:** isolate behind service interfaces; request structured JSON output and validate it; apply timeouts, retries and per-salon quotas. Never call real AI APIs in automated tests — use WireMock.
@@ -56,6 +63,7 @@ cd e2e && npx playwright test                      # end-to-end; needs backend o
 - **Public endpoints:** only `/api/public/**`, `/actuator/health`, and API docs are unauthenticated (`auth/SecurityConfig`). Everything else needs a JWT whose `aud` includes `salon-api`. ERROR dispatches are permitted so public-URL errors keep their real status.
 - **Config:** `application.yml` has no fallbacks for connection settings or the issuer (fail fast in prod); local defaults live in `application-local.yml` (profile `local`, also used by tests).
 - **Architecture:** controllers → services → repositories (enforced by ArchUnit). DTOs at the API boundary, not entities.
+- **Errors:** `common/ApiExceptionHandler` returns RFC 9457 `ProblemDetail` for everything (validation 400 with `errors[{field,message}]`, 403, 404 `NotFoundException`, 409 `ConflictException`/constraint races); Security's access-denied handler delegates to it. Throw these exceptions from services, not `ResponseStatusException`.
 - **API contract:** keep the OpenAPI spec (springdoc) current; the frontend TS client is generated from it.
 
 ## Database conventions
@@ -70,7 +78,7 @@ Schema lives in `backend/src/main/resources/db/migration` (V1–V6: salon, staff
 - **Timeouts:** every connection gets `statement_timeout=30s` and `idle_in_transaction_session_timeout=60s` (Hikari `data-source-properties.options`). A migration that may run longer must begin with `SET LOCAL statement_timeout = 0;`.
 - **Monitoring:** local Postgres preloads `pg_stat_statements` (see `infra/docker-compose.yml`) for finding slow queries.
 - **Queue:** `generated_image` is the image-generation work queue; claim jobs with `FOR UPDATE SKIP LOCKED` ordered by `run_after`.
-- **Not yet:** Row-Level Security policies are planned alongside the Hibernate tenant filter in milestone 2.
+- **Not yet:** Row-Level Security policies (defence in depth beneath the Hibernate `@TenantId` restriction).
 
 ## Testing expectations
 - New endpoint ⇒ controller slice test + service unit test + tenant-isolation test.

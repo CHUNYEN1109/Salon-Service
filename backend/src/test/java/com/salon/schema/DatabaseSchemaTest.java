@@ -170,7 +170,9 @@ class DatabaseSchemaTest {
         UUID second = salon("second");
 
         assertThat(first.version()).isEqualTo(7);
-        assertThat(second.toString()).isGreaterThan(first.toString());
+        // UUIDv7 orders by millisecond only (the remaining bits are random), so compare the
+        // 48-bit timestamp prefix: a later row never gets an earlier timestamp.
+        assertThat(second.getMostSignificantBits() >>> 16).isGreaterThanOrEqualTo(first.getMostSignificantBits() >>> 16);
     }
 
     @Test

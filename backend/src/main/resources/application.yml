@@ -18,6 +18,10 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate   # schema is owned by Flyway; never use update
+    properties:
+      # Discriminator multi-tenancy: entities with @TenantId are filtered/stamped by salon_id.
+      # Set by class name (not as a bean) so it also applies in @DataJpaTest slices.
+      hibernate.tenant_identifier_resolver: com.salon.tenant.TenantIdentifierResolver
   flyway:
     enabled: true
   security:
