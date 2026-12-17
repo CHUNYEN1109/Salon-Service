@@ -29,7 +29,7 @@ backend/     Spring Boot app, package-by-feature under com.salon:
              tenant, auth, staff, client, visit, media, ai/{recommendation,imagegen,jobs}, billing, common
              Flyway migrations in src/main/resources/db/migration
 frontend/    React app: src/{pages,features/*,api,components}
-infra/       docker-compose.yml (postgres :5432, seaweedfs S3 :8333, keycloak :8180 with realm in infra/keycloak/)
+infra/       docker-compose.yml (postgres :5433, seaweedfs S3 :8333, keycloak :8180 with realm in infra/keycloak/)
 e2e/         Playwright tests
 .github/     CI workflows
 ```
