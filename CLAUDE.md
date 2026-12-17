@@ -32,6 +32,8 @@ frontend/    React app: src/{pages,features/*,api,components}
 infra/       docker-compose.yml (postgres :5433, seaweedfs S3 :8333, keycloak :8180 with realm in infra/keycloak/)
 e2e/         Playwright tests
 .github/     CI workflows
+docs/progress/  Progress reports (YYYY-MM-DD.md), written by the progress-reporter subagent
+.claude/agents/ Local-only subagents, git-ignored (progress-reporter, code-quality-reviewer)
 ```
 
 ## Commands
