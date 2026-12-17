@@ -8,6 +8,12 @@ spring:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
+    hikari:
+      data-source-properties:
+        # Per-connection guard rails (sent via the pgjdbc "options" parameter): a runaway query or a
+        # transaction left open cannot hold locks/connections forever. Long migrations must start with
+        # SET LOCAL statement_timeout = 0;
+        options: -c statement_timeout=${DB_STATEMENT_TIMEOUT:30s} -c idle_in_transaction_session_timeout=${DB_IDLE_TX_TIMEOUT:60s}
   jpa:
     open-in-view: false
     hibernate:
